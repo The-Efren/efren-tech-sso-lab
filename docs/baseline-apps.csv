@@ -1,1 +1,9 @@
-
+app_name,category,est_users,supports_saml,supports_oidc,supports_scim,resets_per_user_per_year,offboard_minutes_manual,notes
+CRM,Sales,20,yes,yes,yes,1.5,10,Assumption
+HR Portal,HR,50,yes,no,yes,1.0,15,Assumption
+Helpdesk Ticketing,IT,50,yes,yes,yes,1.0,10,Assumption
+Team Chat,All staff,50,yes,no,yes,0.5,5,Assumption
+Code Hosting,Engineering,15,yes,yes,yes,0.5,10,Assumption
+Accounting,Finance,8,yes,no,no,2.0,15,Assumption
+Marketing Email,Marketing,10,yes,no,no,1.5,10,Assumption
+Document Storage,All staff,50,yes,yes,yes,1.0,5,Assumption

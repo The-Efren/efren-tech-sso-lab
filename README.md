@@ -1,22 +1,93 @@
 # Efren Tech SSO Federation Lab
 
-A hands-on lab integrating Okta with SAML, OIDC, and SCIM.
+A hands-on identity lab for the fictional company **Efren Tech**, built on an Okta Integrator Free Plan org. It covers SAML, OIDC, and SCIM, and it measures the business impact of moving apps behind SSO and MFA.
 
 ## Business problem
-Efren Tech staff manage separate passwords for each SaaS app, driving
-help-desk resets and password reuse. When someone leaves, their accounts
-in those apps linger because offboarding is manual.
+
+Efren Tech staff juggle separate passwords for each SaaS app. That drives help-desk password resets and password reuse. Worse, when someone leaves, their accounts in those apps linger because offboarding is manual and nobody remembers every app.
 
 ## Success metrics
-- Apps moved behind SSO and MFA
-- Estimated password-reset tickets eliminated
-- Time from termination to access removal: manual vs. SCIM-automated
 
-## Status
-Day 1: tenant, repo, and baseline set up.
+| Metric | Baseline (assumption) | Result |
+|---|---|---|
+| Apps moved behind SSO + MFA | 0 of 8 | *In progress* |
+| Password resets per year the change could eliminate | ~243 (modeled) | *To be estimated* |
+| Termination to access removal in connected apps | ~80 min manual across 8 apps (modeled) | *To be measured with SCIM* |
 
-## Contents
-- `docs/`: flow write-ups
-- `screenshots/`: evidence
-- `postman/`: Okta API collection
-- `scim-server/`: SCIM test server
+> The baseline figures are **assumptions** for a modeled company of roughly 50 staff, documented in [`docs/baseline-apps.csv`](docs/baseline-apps.csv). The lab itself runs with a small number of test users, and company-level numbers are extrapolations.
+
+## Environment and constraints
+
+- **Okta Integrator Free Plan.** It is capped at 10 active users, and it deactivates after 90 consecutive days of inactivity. The admin account counts as one user, so the lab uses a roster of up to 9 test users.
+- **SCIM target:** a small Python/Flask SCIM 2.0 server I wrote (`scim-server/`), run in GitHub Codespaces. It logs every request as evidence.
+- **Tools:** Okta Admin Console, GitHub Codespaces, Python 3, Postman/curl (planned), jwt.io (planned).
+
+## Progress
+
+- [x] **Day 1:** Okta org created, admin MFA enrolled, repo and baseline inventory set up
+- [x] **Day 2:** SCIM feasibility confirmed end to end
+- [ ] **Day 3:** Test users, groups, user-cap check
+- [ ] **Day 4:** MFA policies
+- [ ] **Days 5-6:** SAML integration and assertion inspection
+- [ ] **Days 8-9:** OIDC integration and token inspection
+- [ ] **Days 10-11:** SCIM provisioning and deprovisioning, timed
+- [ ] **Day 12:** Okta API collection (Postman)
+- [ ] **Days 13-14:** Metrics, write-ups, cleanup
+- [ ] **Stretch:** Federate Okta with Entra ID
+
+## Findings so far
+
+### Okta tenant
+The org is an Integrator Free Plan org, which replaced the old Developer Edition. Signing up required an email on a domain I own, since free email providers are rejected.
+
+![Okta Admin Console](screenshots/day1-admin-console.png)
+
+Admin account protected with MFA before building anything else:
+
+![Admin MFA enrollment](screenshots/day1-admin-mfa.png)
+
+### SCIM feasibility (Day 2)
+I confirmed that provisioning actually executes in this org, not just that the settings exist. I wrote a minimal SCIM 2.0 server for a fictional "Team Chat" app and connected it through Okta's SCIM 2.0 Test App (Header Auth).
+
+![SCIM app Provisioning tab](screenshots/day2-scim-provisioning-tab.png)
+
+Okta's credential test against my server succeeded:
+
+![Test API Credentials](screenshots/day2-scim-credentials-test.png)
+
+Provisioning actions enabled (create, update attributes, deactivate):
+
+![To App settings](screenshots/day2-scim-to-app-settings.png)
+
+Assigning a user in Okta produced the expected requests on my server, a lookup followed by a create:
+
+![Server log showing user creation](screenshots/day2-server-log-create.png)
+
+The matching event on Okta's side, from the System Log:
+
+![Okta System Log](screenshots/day2-okta-system-log.png)
+
+**Troubleshooting note:** the first credential test failed with a 504 gateway timeout. That error means the request never reached an answering server, so it was a reachability problem, not a token problem (a wrong token would have returned a 401). Restarting the codespace and re-checking that the port was public fixed it.
+
+## Repository layout
+
+- `docs/`: baseline inventory, daily notes, and flow write-ups
+- `screenshots/`: evidence for each flow
+- `postman/`: Okta API collection (planned)
+- `scim-server/`: the SCIM test server and its request log
+
+## Running the SCIM server
+
+1. Install Flask: `pip install flask`
+2. Generate a token and keep it in a password manager: `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`
+3. Export it for the session: `export SCIM_TOKEN='<your-token>'`
+4. Start the server: `python3 scim-server/server.py`
+5. Make port 8000 public, and use the forwarded address plus `/scim/v2` as the Base URL in Okta. In Okta, set the API Token field to `Bearer <your-token>`.
+
+**Never commit the token.** The server reads it from an environment variable so it is never in the code. Set the port back to private and stop the codespace when finished.
+
+## Security notes
+
+- No secrets, tokens, or real org identifiers are stored in this repository.
+- Screenshots are cropped or blurred where they would reveal tenant identifiers.
+- All users, emails, and apps are fictional.

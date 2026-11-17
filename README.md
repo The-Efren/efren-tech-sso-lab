@@ -88,10 +88,23 @@ deactivate or delete a user first. Details in
 
 ## Repository layout
 
-- `docs/`: baseline inventory, daily notes, and flow write-ups
-- `screenshots/`: evidence for each flow
-- `postman/`: Okta API collection (planned)
-- `scim-server/`: the SCIM test server and its request log 
+| Path | Contents | Status |
+|---|---|---|
+| `README.md` | Project overview, metrics, and findings | Done |
+| `.gitignore` | Blocks tokens, secrets, and local environment files | Done |
+| `docs/baseline-apps.csv` | Modeled app inventory behind the baseline metrics | Done |
+| `docs/roster.csv` | The fictional lab users and their groups | Done |
+| `docs/day1-notes.md` | Tenant setup, signup problems, baseline | Done |
+| `docs/day2-notes.md` | SCIM feasibility check and the 504 troubleshooting | Done |
+| `docs/day3-notes.md` | Users, groups, and the user-cap experiment | Done |
+| `docs/saml-flow.md` | SAML flow write-up with annotated assertion | Planned |
+| `docs/oidc-flow.md` | OIDC flow write-up with decoded tokens | Planned |
+| `docs/scim-flow.md` | SCIM provisioning and deprovisioning write-up | Planned |
+| `docs/metrics.md` | Baseline vs. measured results | Planned |
+| `screenshots/` | Evidence for each flow, named by day | In progress |
+| `scim-server/server.py` | The SCIM 2.0 test server (Flask) | Done |
+| `scim-server/scim-requests.log` | Request log from the server | Done |
+| `postman/` | Okta API collection and an environment template | Planned |
 
 ## Running the SCIM server
 

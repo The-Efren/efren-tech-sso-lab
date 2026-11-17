@@ -40,11 +40,7 @@ work resembles Engineering's.
 ![Cap error](../screenshots/day3-cap-error.png)
 
 ### Conclusion
-[If step 5 succeeded: Deactivated users do not count toward the active-user
+Deactivated users do not count toward the active-user
 cap, so deprovisioning tests can be repeated by creating and deactivating a
-test user. If it failed: describe what happened and how the testing plan
-will change.]
+test user.
 
-## Observations
-- [Anything surprising: field names that differed, steps that took longer
-  than expected, etc.]

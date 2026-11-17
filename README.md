@@ -26,7 +26,7 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 
 - [x] **Day 1:** Okta org created, admin MFA enrolled, repo and baseline inventory set up
 - [x] **Day 2:** SCIM feasibility confirmed end to end
-- [ ] **Day 3:** Test users, groups, user-cap check
+- [x] **Day 3:** Test users, groups, user-cap check
 - [ ] **Day 4:** MFA policies
 - [ ] **Days 5-6:** SAML integration and assertion inspection
 - [ ] **Days 8-9:** OIDC integration and token inspection
@@ -69,12 +69,29 @@ The matching event on Okta's side, from the System Log:
 
 **Troubleshooting note:** the first credential test failed with a 504 gateway timeout. That error means the request never reached an answering server, so it was a reachability problem, not a token problem (a wrong token would have returned a 401). Restarting the codespace and re-checking that the port was public fixed it.
 
+
+### Identity model (Day 3)
+Five groups (Engineering, Finance, HR, Sales, Contractors) and eight
+fictional users, listed in [`docs/roster.csv`](docs/roster.csv). Apps and
+policies are assigned to groups rather than individuals, so group
+membership controls access. Contractors are kept in their own group so
+temporary access can be managed and removed separately.
+
+![Directory people](screenshots/day3-people.png)
+
+**User cap finding:** The Integrator Free Plan refuses to create a user
+once the active-user limit is reached, and the error tells the admin to
+deactivate or delete a user first. Details in
+[`docs/day3-notes.md`](docs/day3-notes.md).
+
+![Cap error](screenshots/day3-cap-error.png)
+
 ## Repository layout
 
 - `docs/`: baseline inventory, daily notes, and flow write-ups
 - `screenshots/`: evidence for each flow
 - `postman/`: Okta API collection (planned)
-- `scim-server/`: the SCIM test server and its request log
+- `scim-server/`: the SCIM test server and its request log 
 
 ## Running the SCIM server
 

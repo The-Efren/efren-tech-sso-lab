@@ -42,7 +42,7 @@ codes.
 ![Authenticators](../screenshots/day4-authenticators.png)
 
 ## Enrollment policy
-"Efren Tech Enrollment" requires Okta Verify for [list groups]. The policy rule
+"Efren Tech Enrollment" requires Okta Verify for Contractors, Engineering, Finance, HR, and Sales. The policy rule
 allows enrollment when a required authenticator is missing, so new users are
 prompted to enroll instead of being locked out.
 
@@ -50,9 +50,6 @@ prompted to enroll instead of being locked out.
 
 ## Authentication policy
 "Efren Tech MFA" has two rules, Finance strict first and the catch-all last.
-[Describe exactly what you set for each: factors required, user verification,
-re-authentication frequency. Note any option names that differed from the
-documentation.]
 
 ![Authentication policy rules](../screenshots/day4-auth-policy-rules.png)
 

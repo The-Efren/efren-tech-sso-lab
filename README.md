@@ -27,7 +27,7 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 - [x] **Day 1:** Okta org created, admin MFA enrolled, repo and baseline inventory set up
 - [x] **Day 2:** SCIM feasibility confirmed end to end
 - [x] **Day 3:** Test users, groups, user-cap check
-- [ ] **Day 4:** MFA policies
+- [x] **Day 4:** MFA policies
 - [ ] **Days 5-6:** SAML integration and assertion inspection
 - [ ] **Days 8-9:** OIDC integration and token inspection
 - [ ] **Days 10-11:** SCIM provisioning and deprovisioning, timed
@@ -79,6 +79,17 @@ temporary access can be managed and removed separately.
 
 ![Directory people](screenshots/day3-people.png)
 
+### MFA policy design (Day 4)
+Okta Identity Engine enforces MFA through three layers: an authenticator
+enrollment policy, a global session policy, and per-app authentication
+policies. I required Okta Verify for all lab groups and built one
+authentication policy with two ordered rules, a stricter rule for Finance
+above a catch-all for everyone else. Rule order matters because the first
+matching rule wins. The policy will be attached to the SAML app on Day 5.
+Details in [`docs/day4-notes.md`](docs/day4-notes.md).
+
+![Authentication policy rules](screenshots/day4-auth-policy-rules.png)
+
 **User cap finding:** The Integrator Free Plan refuses to create a user
 once the active-user limit is reached, and the error tells the admin to
 deactivate or delete a user first. Details in
@@ -97,6 +108,7 @@ deactivate or delete a user first. Details in
 | `docs/day1-notes.md` | Tenant setup, signup problems, baseline | Done |
 | `docs/day2-notes.md` | SCIM feasibility check and the 504 troubleshooting | Done |
 | `docs/day3-notes.md` | Users, groups, and the user-cap experiment | Done |
+| `docs/day4-notes.md` | MFA policy layers, design, and test results | Done |
 | `docs/saml-flow.md` | SAML flow write-up with annotated assertion | Planned |
 | `docs/oidc-flow.md` | OIDC flow write-up with decoded tokens | Planned |
 | `docs/scim-flow.md` | SCIM provisioning and deprovisioning write-up | Planned |

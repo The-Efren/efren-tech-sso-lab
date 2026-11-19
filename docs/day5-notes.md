@@ -65,7 +65,6 @@ Flask returned 405, meaning the path exists but not for that method. Pasting
 the URL in a browser worked, because an address bar sends a GET. Correcting
 the Single sign-on URL and finishing the edit wizard fixed it.
 
-![405 in DevTools](../screenshots/day5-405-devtools.png)
 
 **Lesson:** compare the saved value on each side, not the value I remember
 typing. A 404 means the path doesn't exist, and a 405 means the path exists

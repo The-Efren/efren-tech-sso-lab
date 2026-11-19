@@ -10,7 +10,7 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 
 | Metric | Baseline (assumption) | Result |
 |---|---|---|
-| Apps moved behind SSO + MFA | 0 of 8 | *In progress* |
+| Apps moved behind SSO + MFA |1 of 8 (CRM via SAML) | *In progress* |
 | Password resets per year the change could eliminate | ~243 (modeled) | *To be estimated* |
 | Termination to access removal in connected apps | ~80 min manual across 8 apps (modeled) | *To be measured with SCIM* |
 
@@ -28,7 +28,7 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 - [x] **Day 2:** SCIM feasibility confirmed end to end
 - [x] **Day 3:** Test users, groups, user-cap check
 - [x] **Day 4:** MFA policies
-- [ ] **Days 5-6:** SAML integration and assertion inspection
+- [ ] **Days 5-6:** SAML integration (Day 5 done) and assertion inspection
 - [ ] **Days 8-9:** OIDC integration and token inspection
 - [ ] **Days 10-11:** SCIM provisioning and deprovisioning, timed
 - [ ] **Day 12:** Okta API collection (Postman)
@@ -79,6 +79,13 @@ temporary access can be managed and removed separately.
 
 ![Directory people](screenshots/day3-people.png)
 
+**User cap finding:** The Integrator Free Plan refuses to create a user
+once the active-user limit is reached, and the error tells the admin to
+deactivate or delete a user first. Details in
+[`docs/day3-notes.md`](docs/day3-notes.md).
+
+![Cap error](screenshots/day3-cap-error.png)
+
 ### MFA policy design (Day 4)
 Okta Identity Engine enforces MFA through three layers: an authenticator
 enrollment policy, a global session policy, and per-app authentication
@@ -90,12 +97,21 @@ Details in [`docs/day4-notes.md`](docs/day4-notes.md).
 
 ![Authentication policy rules](screenshots/day4-auth-policy-rules.png)
 
-**User cap finding:** The Integrator Free Plan refuses to create a user
-once the active-user limit is reached, and the error tells the admin to
-deactivate or delete a user first. Details in
-[`docs/day3-notes.md`](docs/day3-notes.md).
+### SAML integration (Day 5)
+A first app, a fictional CRM, is now behind Okta SSO and the Efren Tech MFA
+policy. Okta authenticates the user, and the browser delivers a signed
+assertion to the app's ACS endpoint by an auto-submitted form POST. I wrote a
+small service provider that decodes the assertion and checks Destination,
+Recipient, Audience, and the validity window. Signature verification comes on
+Day 6. Details in [`docs/day5-notes.md`](docs/day5-notes.md).
 
-![Cap error](screenshots/day3-cap-error.png)
+**Troubleshooting note:** the first login returned HTTP 405. The Single
+sign-on URL saved in Okta pointed at the base address instead of
+`/saml/acs`, so the browser posted to a path that accepts only GET.
+
+![SP checks](screenshots/day5-sp-checks.png)
+
+
 
 ## Repository layout
 
@@ -109,6 +125,8 @@ deactivate or delete a user first. Details in
 | `docs/day2-notes.md` | SCIM feasibility check and the 504 troubleshooting | Done |
 | `docs/day3-notes.md` | Users, groups, and the user-cap experiment | Done |
 | `docs/day4-notes.md` | MFA policy layers, design, and test results | Done |
+| `docs/day5-notes.md` | SAML setup, MFA attachment, and the 405 troubleshooting | Done |
+| `saml-sp/sp.py` | SAML service provider test app (Flask); signature check added Day 6 | Done |
 | `docs/saml-flow.md` | SAML flow write-up with annotated assertion | Planned |
 | `docs/oidc-flow.md` | OIDC flow write-up with decoded tokens | Planned |
 | `docs/scim-flow.md` | SCIM provisioning and deprovisioning write-up | Planned |

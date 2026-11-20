@@ -105,3 +105,22 @@ a stolen assertion is useful.
 3. The SP checks Destination, Recipient, Audience, and the time window, but
    **does not verify the signature or check the Issuer yet** (Day 6b).
 4. MFA is enforced by Okta, not provable from the assertion.
+
+## AttributeStatement (extra facts)
+
+Added after the first capture, which had no attributes.
+
+| Attribute | Value | What it means |
+|---|---|---|
+| firstName | Alice | From the Okta profile |
+| lastName | Rivera | From the Okta profile |
+| email | alice@efren-tech.com | From the Okta profile |
+| department | Engineering | From the Okta profile |
+| groups | 	Engineering, Everyone | Every group Alice belongs to, from the regex filter |
+
+An app can only make group-based decisions (for example, who gets admin
+rights) if the groups are in the assertion. The `.*` filter sends every group.
+That is convenient in a lab, but in production only the groups an app needs
+should be sent, because the assertion tells the app about everything in it.
+
+![Attributes in the assertion](../screenshots/day6-assertion-attributes.png)

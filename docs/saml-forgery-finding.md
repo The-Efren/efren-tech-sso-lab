@@ -12,3 +12,11 @@ no longer matched what Okta's private key had signed. The SP returned
 403 Forbidden and created no session. A genuine login from Okta, captured
 immediately afterward, passed all six checks including the signature and
 was accepted normally.
+
+## A secondary lesson: enforcement vs. reporting
+Early in this fix, a correct signature-verification check was added, but
+the code still rendered the page as accepted even when checks failed —
+it computed PASS/FAIL but never acted on it. A security check that is
+calculated but not enforced provides no protection. The fix required an
+explicit "reject if ANY check fails" rule, not just adding the missing
+check.

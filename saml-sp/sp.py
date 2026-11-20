@@ -1,38 +1,40 @@
 """
-Minimal SAML 2.0 Service Provider for the Efren Tech lab ("CRM").
-Day 5: receives the SAMLResponse, decodes it, checks the conditions, and
-displays what the IdP asserted.
-LAB ONLY: it does NOT verify the XML signature yet (Day 6 adds that), so it
-must never be used to grant access to anything.
+Minimal SAML 2.0 Service Provider for the Efren Tech SSO lab ("CRM").
+Day 6b: verifies the XML signature against Okta's certificate and rejects
+the login if ANY check fails (not just the signature).
+LAB ONLY.
 """
 import base64
 import html
 import os
 from datetime import datetime, timedelta, timezone
 
-from defusedxml import ElementTree as ET  # safe against malicious XML
-from flask import Flask, request
+from defusedxml import ElementTree as DefusedET
+from lxml import etree
+from flask import Flask, make_response, request
+from signxml import XMLVerifier
+from cryptography.x509 import load_pem_x509_certificate
+from cryptography.hazmat.backends import default_backend
 
 app = Flask(__name__)
-@app.before_request
-def trace():
-    print(
-        f"TRACE method={request.method} url={request.url} "
-        f"referer={request.headers.get('Referer')} origin={request.headers.get('Origin')}",
-        flush=True,
-    )
 
 EXPECTED_AUDIENCE = os.environ.get("SAML_AUDIENCE")
 EXPECTED_ACS = os.environ.get("SAML_ACS_URL")
+CERT_PATH = os.environ.get("OKTA_CERT_PATH", "/workspaces/efren-tech-sso-lab/okta.pem")
+
 if not EXPECTED_AUDIENCE or not EXPECTED_ACS:
     raise SystemExit("Set SAML_AUDIENCE and SAML_ACS_URL first.")
+
+with open(CERT_PATH, "rb") as f:
+    _cert_bytes = f.read()
+OKTA_CERT = load_pem_x509_certificate(_cert_bytes, default_backend())
 
 LOG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "saml-assertions.log")
 NS = {
     "samlp": "urn:oasis:names:tc:SAML:2.0:protocol",
     "saml": "urn:oasis:names:tc:SAML:2.0:assertion",
 }
-SKEW = timedelta(minutes=2)  # tolerate small clock differences
+SKEW = timedelta(minutes=2)
 
 
 def parse_time(value):
@@ -47,12 +49,43 @@ def esc(value):
     return html.escape(str(value))
 
 
+def log(line):
+    text = f"{datetime.now(timezone.utc).isoformat(timespec='milliseconds')} {line}"
+    print(text, flush=True)
+    with open(LOG_FILE, "a") as f:
+        f.write(text + "\n")
+
+
 def page(body):
     return (
         "<html><body style='font-family:sans-serif;max-width:900px;margin:2em auto'>"
         + body
         + "</body></html>"
     )
+
+
+def verify_assertion_signature(raw_xml_bytes):
+    """
+    Returns (True, None) if the Assertion's <ds:Signature> verifies against
+    Okta's certificate, or (False, reason) otherwise. We verify the
+    Assertion specifically (not just the outer Response) because that's the
+    element carrying the identity claims.
+    """
+    try:
+        tree = etree.fromstring(raw_xml_bytes)
+        assertion = tree.find(".//{urn:oasis:names:tc:SAML:2.0:assertion}Assertion")
+        if assertion is None:
+            return False, "No <Assertion> element found"
+        XMLVerifier().verify(assertion, x509_cert=OKTA_CERT)
+        return True, None
+    except Exception as exc:
+        return False, str(exc)
+
+
+@app.before_request
+def audit():
+    body = request.get_data(as_text=True)
+    log(f"REQUEST  {request.method} {request.full_path.rstrip('?')} body_len={len(body or '')}")
 
 
 @app.get("/")
@@ -70,7 +103,7 @@ def acs():
     encoded = request.form.get("SAMLResponse", "")
     try:
         xml_bytes = base64.b64decode(encoded, validate=False)
-        root = ET.fromstring(xml_bytes)
+        root = DefusedET.fromstring(xml_bytes)
     except Exception as exc:
         return page(f"<h2>Could not read the SAMLResponse</h2><p>{esc(exc)}</p>"), 400
 
@@ -84,10 +117,8 @@ def acs():
     if assertion is None:
         return page(
             f"<h2>No readable assertion</h2><p>Status: {esc(status_value)}</p>"
-            f"<pre>{esc(raw_xml)}</pre>"
         ), 400
 
-    issuer = text_of(root.find("saml:Issuer", NS))
     name_id = text_of(assertion.find("saml:Subject/saml:NameID", NS))
     confirm = assertion.find("saml:Subject/saml:SubjectConfirmation/saml:SubjectConfirmationData", NS)
     recipient = confirm.get("Recipient") if confirm is not None else None
@@ -103,37 +134,48 @@ def acs():
         now = datetime.now(timezone.utc)
         in_window = parse_time(not_before) - SKEW <= now < parse_time(not_after) + SKEW
 
+    sig_ok, sig_detail = verify_assertion_signature(xml_bytes)
+
     checks = [
         ("Status is Success", status_value.endswith(":Success"), status_value),
         ("Destination matches our ACS URL", root.get("Destination") == EXPECTED_ACS, root.get("Destination")),
         ("Recipient matches our ACS URL", recipient == EXPECTED_ACS, recipient),
         ("Audience matches our entity ID", audience == EXPECTED_AUDIENCE, audience),
         ("Current time is inside the validity window", in_window, f"{not_before} to {not_after}"),
-        ("XML signature verified", False, "NOT CHECKED YET (added on Day 6)"),
+        ("XML signature verified against Okta's certificate", sig_ok, sig_detail or "Signature valid"),
     ]
 
-    attributes = {}
-    for attr in assertion.findall("saml:AttributeStatement/saml:Attribute", NS):
-        attributes[attr.get("Name")] = [text_of(v) for v in attr.findall("saml:AttributeValue", NS)]
-
-    authn = assertion.find("saml:AuthnStatement", NS)
-    context = text_of(authn.find("saml:AuthnContext/saml:AuthnContextClassRef", NS)) if authn is not None else None
+    all_passed = all(ok for _, ok, _ in checks)
 
     check_rows = "".join(
         f"<tr><td>{'PASS' if ok else 'FAIL'}</td><td>{esc(label)}</td><td>{esc(detail)}</td></tr>"
         for label, ok, detail in checks
     )
+
+    if not all_passed:
+        log(f"REJECTED claimed_identity={name_id} reason=one_or_more_checks_failed")
+        body = (
+            "<h2 style='color:#b00020'>Assertion REJECTED</h2>"
+            "<p>One or more checks failed, so this login is not trusted. "
+            "No session was created.</p>"
+            f"<h3>Checks</h3><table border=1 cellpadding=6>{check_rows}</table>"
+        )
+        return page(body), 403
+
+    attributes = {}
+    for attr in assertion.findall("saml:AttributeStatement/saml:Attribute", NS):
+        attributes[attr.get("Name")] = [text_of(v) for v in attr.findall("saml:AttributeValue", NS)]
     attr_rows = "".join(
         f"<tr><td>{esc(k)}</td><td>{esc(', '.join(str(x) for x in v))}</td></tr>"
         for k, v in attributes.items()
     )
+
+    log(f"ACCEPTED identity={name_id}")
     body = (
-        "<h2>Assertion received</h2>"
-        f"<p><b>Issuer:</b> {esc(issuer)}<br><b>NameID (who logged in):</b> {esc(name_id)}"
-        f"<br><b>AuthnContext:</b> {esc(context)}</p>"
+        "<h2 style='color:#2e7d32'>Assertion accepted</h2>"
+        f"<p><b>NameID:</b> {esc(name_id)}</p>"
         f"<h3>Checks</h3><table border=1 cellpadding=6>{check_rows}</table>"
         f"<h3>Attributes</h3><table border=1 cellpadding=6>{attr_rows}</table>"
-        f"<h3>Raw XML</h3><pre style='white-space:pre-wrap;word-break:break-all'>{esc(raw_xml)}</pre>"
     )
     return page(body)
 

@@ -105,6 +105,9 @@ a stolen assertion is useful.
 3. The SP checks Destination, Recipient, Audience, and the time window, but
    **does not verify the signature or check the Issuer yet** (Day 6b).
 4. MFA is enforced by Okta, not provable from the assertion.
+5. The first capture had no attributes. Okta moved SAML attribute statements
+   from the Edit wizard to the Sign On tab ("Show legacy configuration"), so
+   they have to be added there.
 
 ## AttributeStatement (extra facts)
 

@@ -75,4 +75,8 @@ but the method is wrong.
   cap is displayed.
 - The saved settings show Response and Assertion both signed (RSA-SHA256),
   and the assertion is not encrypted, so it is readable in a tracer.
+- SAML attribute statements are not in the Edit SAML wizard in this org's
+  console version. They are on the Sign On tab under "Show legacy
+  configuration." Tutorials written for the older wizard point to the wrong
+  place, which cost time during setup.
 

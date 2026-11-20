@@ -21,3 +21,4 @@ node_modules/
 .DS_Store
 .vscode/
 saml-sp/*.log
+saml-sp/forged-assertion.xml

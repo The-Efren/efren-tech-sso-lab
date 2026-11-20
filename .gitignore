@@ -22,3 +22,4 @@ node_modules/
 .vscode/
 saml-sp/*.log
 saml-sp/forged-assertion.xml
+saml-sp/forged-assertion.b64

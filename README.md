@@ -127,6 +127,7 @@ sign-on URL saved in Okta pointed at the base address instead of
 | `docs/day4-notes.md` | MFA policy layers, design, and test results | Done |
 | `docs/day5-notes.md` | SAML setup, MFA attachment, and the 405 troubleshooting | Done |
 | `saml-sp/sp.py` | SAML service provider test app (Flask); signature check added Day 6 | Done |
+| `docs/saml-assertion-annotated.md` | Field-by-field annotation of Alice's SAML assertion | Done |
 | `docs/saml-flow.md` | SAML flow write-up with annotated assertion | Planned |
 | `docs/oidc-flow.md` | OIDC flow write-up with decoded tokens | Planned |
 | `docs/scim-flow.md` | SCIM provisioning and deprovisioning write-up | Planned |

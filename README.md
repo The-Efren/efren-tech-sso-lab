@@ -28,16 +28,16 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 - [x] **Day 2:** SCIM feasibility confirmed end to end
 - [x] **Day 3:** Test users, groups, user-cap check
 - [x] **Day 4:** MFA policies
-- [ ] **Days 5-6:** SAML integration (Day 5 done) and assertion inspection
+- [x] **Days 5-6:** SAML integration and assertion inspection
 - [ ] **Days 8-9:** OIDC integration and token inspection
 - [ ] **Days 10-11:** SCIM provisioning and deprovisioning, timed
 - [ ] **Day 12:** Okta API collection (Postman)
 - [ ] **Days 13-14:** Metrics, write-ups, cleanup
 - [ ] **Stretch:** Federate Okta with Entra ID
 
-## Findings so far
+## Findings so far 
 
-### Okta tenant
+### Okta tenant (Day 1)
 The org is an Integrator Free Plan org, which replaced the old Developer Edition. Signing up required an email on a domain I own, since free email providers are rejected.
 
 ![Okta Admin Console](screenshots/day1-admin-console.png)
@@ -45,6 +45,7 @@ The org is an Integrator Free Plan org, which replaced the old Developer Edition
 Admin account protected with MFA before building anything else:
 
 ![Admin MFA enrollment](screenshots/day1-admin-mfa.png)
+
 
 ### SCIM feasibility (Day 2)
 I confirmed that provisioning actually executes in this org, not just that the settings exist. I wrote a minimal SCIM 2.0 server for a fictional "Team Chat" app and connected it through Okta's SCIM 2.0 Test App (Header Auth).
@@ -111,7 +112,19 @@ sign-on URL saved in Okta pointed at the base address instead of
 
 ![SP checks](screenshots/day5-sp-checks.png)
 
+### SAML assertion inspection and signature verification (Day 6)
+Captured and annotated a real SAML assertion field by field (see
+[`docs/saml-assertion-annotated.md`](docs/saml-assertion-annotated.md)).
+Then demonstrated why signature verification is essential: a forged
+assertion (fabricated identity, fabricated group) was accepted by the SP
+when only Destination, Audience, and timing were checked. After adding
+real XML-signature verification and enforcing every check, the same
+forged file was rejected with a 403, while a genuine login still passed
+all six checks. Full details in
+[`docs/day6-notes.md`](docs/day6-notes.md) and
+[`docs/saml-forgery-finding.md`](docs/saml-forgery-finding.md).
 
+![Forged assertion rejected](screenshots/day6-forged-rejected.png)
 
 ## Repository layout
 
@@ -128,6 +141,10 @@ sign-on URL saved in Okta pointed at the base address instead of
 | `docs/day5-notes.md` | SAML setup, MFA attachment, and the 405 troubleshooting | Done |
 | `saml-sp/sp.py` | SAML service provider test app (Flask); signature check added Day 6 | Done |
 | `docs/saml-assertion-annotated.md` | Field-by-field annotation of Alice's SAML assertion | Done |
+| `docs/day6-notes.md` | Assertion inspection, forgery test, and signature verification fix | Done |
+| `docs/saml-forgery-finding.md` | Before/after security finding on signature verification | Done |
+| `saml-sp/sp.py` | SAML SP with enforced checks and signature verification | Done |
+| `okta.pem` | Okta's public signing certificate, used to verify assertions | Done |
 | `docs/saml-flow.md` | SAML flow write-up with annotated assertion | Planned |
 | `docs/oidc-flow.md` | OIDC flow write-up with decoded tokens | Planned |
 | `docs/scim-flow.md` | SCIM provisioning and deprovisioning write-up | Planned |

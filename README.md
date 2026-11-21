@@ -29,6 +29,7 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 - [x] **Day 3:** Test users, groups, user-cap check
 - [x] **Day 4:** MFA policies
 - [x] **Days 5-6:** SAML integration and assertion inspection
+- [x] **Day 7:** SAML flow write-up
 - [ ] **Days 8-9:** OIDC integration and token inspection
 - [ ] **Days 10-11:** SCIM provisioning and deprovisioning, timed
 - [ ] **Day 12:** Okta API collection (Postman)
@@ -145,7 +146,7 @@ all six checks. Full details in
 | `docs/saml-forgery-finding.md` | Before/after security finding on signature verification | Done |
 | `saml-sp/sp.py` | SAML SP with enforced checks and signature verification | Done |
 | `okta.pem` | Okta's public signing certificate, used to verify assertions | Done |
-| `docs/saml-flow.md` | SAML flow write-up with annotated assertion | Planned |
+| `docs/saml-flow.md` | Full SAML flow narrative, tying together Days 5-6 | Done |
 | `docs/oidc-flow.md` | OIDC flow write-up with decoded tokens | Planned |
 | `docs/scim-flow.md` | SCIM provisioning and deprovisioning write-up | Planned |
 | `docs/metrics.md` | Baseline vs. measured results | Planned |

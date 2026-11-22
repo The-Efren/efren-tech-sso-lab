@@ -10,7 +10,7 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 
 | Metric | Baseline (assumption) | Result |
 |---|---|---|
-| Apps moved behind SSO + MFA |1 of 8 (CRM via SAML) | *In progress* |
+| Apps moved behind SSO + MFA |2 of 8 (CRM via SAML, Document Storage via OIDC) | *In progress* |
 | Password resets per year the change could eliminate | ~243 (modeled) | *To be estimated* |
 | Termination to access removal in connected apps | ~80 min manual across 8 apps (modeled) | *To be measured with SCIM* |
 
@@ -30,7 +30,7 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 - [x] **Day 4:** MFA policies
 - [x] **Days 5-6:** SAML integration and assertion inspection
 - [x] **Day 7:** SAML flow write-up
-- [ ] **Days 8-9:** OIDC integration and token inspection
+- [ ] **Days 8-9:** OIDC integration (Day 8 done) and token inspection
 - [ ] **Days 10-11:** SCIM provisioning and deprovisioning, timed
 - [ ] **Day 12:** Okta API collection (Postman)
 - [ ] **Days 13-14:** Metrics, write-ups, cleanup
@@ -127,6 +127,21 @@ all six checks. Full details in
 
 ![Forged assertion rejected](screenshots/day6-forged-rejected.png)
 
+### OIDC integration (Day 8)
+A second app, a fictional Document Storage service, is now behind Okta SSO
+via OIDC (Authorization Code + PKCE), with the same enforced MFA policy
+used for the SAML app. The decoded ID token's `amr` claim lists every
+authentication method actually used (`mfa`, `otp`, `pwd`, `okta_verify`),
+which is a meaningful improvement over SAML's `AuthnContextClassRef`, a
+configured label that could not confirm MFA occurred. Token signature
+verification against Okta's JWKS is Day 9's work. Details in
+[`docs/day8-notes.md`](docs/day8-notes.md).
+
+**Troubleshooting notes:** hit three distinct issues getting the flow
+working — an invalid custom scope, and a completely missing Access Policy
+on the authorization server, which blocked every user identically
+regardless of app assignment.
+
 ## Repository layout
 
 | Path | Contents | Status |
@@ -147,6 +162,9 @@ all six checks. Full details in
 | `saml-sp/sp.py` | SAML SP with enforced checks and signature verification | Done |
 | `okta.pem` | Okta's public signing certificate, used to verify assertions | Done |
 | `docs/saml-flow.md` | Full SAML flow narrative, tying together Days 5-6 | Done |
+| `docs/day8-notes.md` | OIDC Authorization Code + PKCE setup and debugging | Done |
+| `oidc-sp/client.py` | OIDC client implementing Authorization Code + PKCE | Done |
+| `oidc-sp/.env` | Client ID/Secret/Issuer config (not committed) | Done (gitignored) |
 | `docs/oidc-flow.md` | OIDC flow write-up with decoded tokens | Planned |
 | `docs/scim-flow.md` | SCIM provisioning and deprovisioning write-up | Planned |
 | `docs/metrics.md` | Baseline vs. measured results | Planned |

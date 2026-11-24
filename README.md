@@ -30,7 +30,7 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 - [x] **Day 4:** MFA policies
 - [x] **Days 5-6:** SAML integration and assertion inspection
 - [x] **Day 7:** SAML flow write-up
-- [ ] **Days 8-9:** OIDC integration (Day 8 done) and token inspection
+- [x] **Days 8-9:** OIDC integration and token inspection
 - [ ] **Days 10-11:** SCIM provisioning and deprovisioning, timed
 - [ ] **Day 12:** Okta API collection (Postman)
 - [ ] **Days 13-14:** Metrics, write-ups, cleanup
@@ -137,6 +137,16 @@ configured label that could not confirm MFA occurred. Token signature
 verification against Okta's JWKS is Day 9's work. Details in
 [`docs/day8-notes.md`](docs/day8-notes.md).
 
+### OIDC token verification (Day 9)
+Moved from decoding the ID token's claims to actually verifying them: the
+signature now checks against Okta's live JWKS (not a static file, since
+Okta rotates its signing keys), and a `/userinfo` call confirmed the
+access token works as a live, repeatable credential, separate from the
+fixed snapshot in the ID token. Full flow narrative in
+[`docs/oidc-flow.md`](docs/oidc-flow.md).
+
+![Verified tokens](screenshots/day9-tokens-verified.png)
+
 **Troubleshooting notes:** hit three distinct issues getting the flow
 working — an invalid custom scope, and a completely missing Access Policy
 on the authorization server, which blocked every user identically
@@ -164,8 +174,9 @@ regardless of app assignment.
 | `docs/saml-flow.md` | Full SAML flow narrative, tying together Days 5-6 | Done |
 | `docs/day8-notes.md` | OIDC Authorization Code + PKCE setup and debugging | Done |
 | `oidc-sp/client.py` | OIDC client implementing Authorization Code + PKCE | Done |
+| `docs/day9-notes.md` | JWKS signature verification, jwt.io decode, /userinfo | Done |
+| `docs/oidc-flow.md` | Full OIDC flow narrative, tying together Days 8-9 | Done |
 | `oidc-sp/.env` | Client ID/Secret/Issuer config (not committed) | Done (gitignored) |
-| `docs/oidc-flow.md` | OIDC flow write-up with decoded tokens | Planned |
 | `docs/scim-flow.md` | SCIM provisioning and deprovisioning write-up | Planned |
 | `docs/metrics.md` | Baseline vs. measured results | Planned |
 | `screenshots/` | Evidence for each flow, named by day | In progress |

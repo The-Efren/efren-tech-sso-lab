@@ -31,7 +31,7 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 - [x] **Days 5-6:** SAML integration and assertion inspection
 - [x] **Day 7:** SAML flow write-up
 - [x] **Days 8-9:** OIDC integration and token inspection
-- [ ] **Days 10-11:** SCIM provisioning and deprovisioning, timed
+- [ ] **Days 10-11:** SCIM provisioning (Day 10 done) and deprovisioning, timed
 - [ ] **Day 12:** Okta API collection (Postman)
 - [ ] **Days 13-14:** Metrics, write-ups, cleanup
 - [ ] **Stretch:** Federate Okta with Entra ID
@@ -147,6 +147,16 @@ fixed snapshot in the ID token. Full flow narrative in
 
 ![Verified tokens](screenshots/day9-tokens-verified.png)
 
+### SCIM provisioning at scale (Day 10)
+Assigned all five lab groups to the Team Chat (SCIM) app at once. Okta
+correctly provisioned 7 new users (an 8th, Alice, already existed from
+Day 2's single-user test and was correctly skipped via SCIM's existence
+check). Okta's System Log and the SCIM server's own request log agree
+exactly on count and timing. Details in
+[`docs/day10-notes.md`](docs/day10-notes.md).
+
+![System Log provisioning events](screenshots/day10-system-log-provisioning.png)
+
 **Troubleshooting notes:** hit three distinct issues getting the flow
 working — an invalid custom scope, and a completely missing Access Policy
 on the authorization server, which blocked every user identically
@@ -177,6 +187,7 @@ regardless of app assignment.
 | `docs/day9-notes.md` | JWKS signature verification, jwt.io decode, /userinfo | Done |
 | `docs/oidc-flow.md` | Full OIDC flow narrative, tying together Days 8-9 | Done |
 | `oidc-sp/.env` | Client ID/Secret/Issuer config (not committed) | Done (gitignored) |
+| `docs/day10-notes.md` | Bulk SCIM provisioning across 5 groups, 7 new users | Done |
 | `docs/scim-flow.md` | SCIM provisioning and deprovisioning write-up | Planned |
 | `docs/metrics.md` | Baseline vs. measured results | Planned |
 | `screenshots/` | Evidence for each flow, named by day | In progress |

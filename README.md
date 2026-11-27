@@ -2,6 +2,18 @@
 
 A hands-on identity lab for the fictional company **Efren Tech**, built on an Okta Integrator Free Plan org. It covers SAML, OIDC, and SCIM, and it measures the business impact of moving apps behind SSO and MFA.
 
+## Project summary
+
+This lab builds and tests the three protocols behind modern SSO/identity
+management against a real Okta tenant: SAML (Days 5-7), OIDC (Days 8-9),
+and SCIM provisioning/deprovisioning (Days 2, 10-11). Two fictional apps
+were put behind real SSO + MFA, and automated deprovisioning was
+demonstrated end to end. See [`docs/metrics.md`](docs/metrics.md) for the
+full results against the original baseline. Day 12 (a Postman/API
+collection) was descoped due to time; the project's API interaction
+instead happened through custom Flask services acting as the SAML/OIDC/
+SCIM endpoints themselves.
+
 ## Business problem
 
 Efren Tech staff juggle separate passwords for each SaaS app. That drives help-desk password resets and password reuse. Worse, when someone leaves, their accounts in those apps linger because offboarding is manual and nobody remembers every app.
@@ -10,9 +22,9 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 
 | Metric | Baseline (assumption) | Result |
 |---|---|---|
-| Apps moved behind SSO + MFA |2 of 8 (CRM via SAML, Document Storage via OIDC) | *In progress* |
-| Password resets per year the change could eliminate | ~243 (modeled) | *To be estimated* |
-| Termination to access removal in connected apps | Manual: minutes per app | SCIM: seconds, automatic, confirmed |
+| Apps moved behind SSO + MFA | 0 of 8 | 2 of 8, measured — see [`docs/metrics.md`](docs/metrics.md) |
+| Password resets per year the change could eliminate | ~243 (modeled) | Mechanism validated on 2 apps; company-wide figure remains a projection — see metrics.md |
+| Termination to access removal in connected apps | ~80 min manual across 8 apps (modeled) | Seconds, automated via SCIM — measured, see metrics.md |
 
 > The baseline figures are **assumptions** for a modeled company of roughly 50 staff, documented in [`docs/baseline-apps.csv`](docs/baseline-apps.csv). The lab itself runs with a small number of test users, and company-level numbers are extrapolations.
 
@@ -28,13 +40,12 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 - [x] **Day 2:** SCIM feasibility confirmed end to end
 - [x] **Day 3:** Test users, groups, user-cap check
 - [x] **Day 4:** MFA policies
-- [x] **Days 5-6:** SAML integration and assertion inspection
-- [x] **Day 7:** SAML flow write-up
-- [x] **Days 8-9:** OIDC integration and token inspection
-- [x] **Days 10-11:** SCIM provisioning and deprovisioning
-- [ ] **Day 12:** Okta API collection (Postman)
-- [ ] **Days 13-14:** Metrics, write-ups, cleanup
-- [ ] **Stretch:** Federate Okta with Entra ID
+- [x] **Days 5-7:** SAML integration, assertion inspection, forgery + signature verification, flow write-up
+- [x] **Days 8-9:** OIDC integration, PKCE, JWKS signature verification, flow write-up
+- [x] **Days 10-11:** SCIM provisioning (bulk) and deprovisioning
+- [ ] **Day 12:** Okta API collection (Postman) — descoped; see Project Summary
+- [x] **Days 13-14:** Metrics and final write-up
+- [ ] **Stretch:** Federate Okta with Entra ID — not attempted
 
 ## Findings so far 
 
@@ -199,10 +210,11 @@ regardless of app assignment.
 | `docs/day11-notes.md` | SCIM deprovisioning confirmation and the in-memory storage finding | Done |
 | `docs/scim-flow.md` | SCIM provisioning and deprovisioning write-up | Planned |
 | `docs/metrics.md` | Baseline vs. measured results | Planned |
-| `screenshots/` | Evidence for each flow, named by day | In progress |
+| `docs/metrics.md` | Final baseline-vs-measured results and honest limitations | Done |
+| `screenshots/` | Evidence for each flow, named by day | Done|
 | `scim-server/server.py` | The SCIM 2.0 test server (Flask) | Done |
 | `scim-server/scim-requests.log` | Request log from the server | Done |
-| `postman/` | Okta API collection and an environment template | Planned |
+
 
 ## Running the SCIM server
 

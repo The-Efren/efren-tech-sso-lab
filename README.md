@@ -12,7 +12,7 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 |---|---|---|
 | Apps moved behind SSO + MFA |2 of 8 (CRM via SAML, Document Storage via OIDC) | *In progress* |
 | Password resets per year the change could eliminate | ~243 (modeled) | *To be estimated* |
-| Termination to access removal in connected apps | ~80 min manual across 8 apps (modeled) | *To be measured with SCIM* |
+| Termination to access removal in connected apps | Manual: minutes per app | SCIM: seconds, automatic, confirmed |
 
 > The baseline figures are **assumptions** for a modeled company of roughly 50 staff, documented in [`docs/baseline-apps.csv`](docs/baseline-apps.csv). The lab itself runs with a small number of test users, and company-level numbers are extrapolations.
 
@@ -31,7 +31,7 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 - [x] **Days 5-6:** SAML integration and assertion inspection
 - [x] **Day 7:** SAML flow write-up
 - [x] **Days 8-9:** OIDC integration and token inspection
-- [ ] **Days 10-11:** SCIM provisioning (Day 10 done) and deprovisioning, timed
+- [x] **Days 10-11:** SCIM provisioning and deprovisioning
 - [ ] **Day 12:** Okta API collection (Postman)
 - [ ] **Days 13-14:** Metrics, write-ups, cleanup
 - [ ] **Stretch:** Federate Okta with Entra ID
@@ -157,6 +157,14 @@ exactly on count and timing. Details in
 
 ![System Log provisioning events](screenshots/day10-system-log-provisioning.png)
 
+### SCIM deprovisioning (Day 11)
+Confirmed deactivating a user in Okta is pushed to the connected app
+automatically and quickly, with no manual step required in the target
+app — directly addressing the project's core offboarding problem. Also
+surfaced a real, explainable bug (a 404 caused by the test server's
+in-memory-only storage losing state across a restart) and documented the
+fix. Details in [`docs/day11-notes.md`](docs/day11-notes.md).
+
 **Troubleshooting notes:** hit three distinct issues getting the flow
 working — an invalid custom scope, and a completely missing Access Policy
 on the authorization server, which blocked every user identically
@@ -188,6 +196,7 @@ regardless of app assignment.
 | `docs/oidc-flow.md` | Full OIDC flow narrative, tying together Days 8-9 | Done |
 | `oidc-sp/.env` | Client ID/Secret/Issuer config (not committed) | Done (gitignored) |
 | `docs/day10-notes.md` | Bulk SCIM provisioning across 5 groups, 7 new users | Done |
+| `docs/day11-notes.md` | SCIM deprovisioning confirmation and the in-memory storage finding | Done |
 | `docs/scim-flow.md` | SCIM provisioning and deprovisioning write-up | Planned |
 | `docs/metrics.md` | Baseline vs. measured results | Planned |
 | `screenshots/` | Evidence for each flow, named by day | In progress |

@@ -45,7 +45,7 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 - [x] **Days 10-11:** SCIM provisioning (bulk) and deprovisioning
 - [ ] **Day 12:** Okta API collection (Postman) — descoped; see Project Summary
 - [x] **Days 13-14:** Metrics and final write-up
-- [ ] **Stretch:** Federate Okta with Entra ID — not attempted
+- [x] **Stretch:** Federate Okta with Entra ID
 
 ## Findings so far 
 
@@ -181,6 +181,16 @@ working — an invalid custom scope, and a completely missing Access Policy
 on the authorization server, which blocked every user identically
 regardless of app assignment.
 
+### Entra ID federation (stretch goal)
+Configured Microsoft Entra ID as an upstream SAML Identity Provider for
+Okta, reusing the trust concepts from Days 5-6 against two real vendor
+products. Resolved seven distinct real-world issues along the way,
+including a certificate mismatch confirmed via PowerShell thumbprint
+comparison, a NameID/account-matching conflict, and a JIT-vs-linking
+misconfiguration that would have created duplicate accounts. Full
+troubleshooting log in
+[`docs/entra-federation.md`](docs/entra-federation.md).
+
 ## Repository layout
 
 | Path | Contents | Status |
@@ -208,12 +218,13 @@ regardless of app assignment.
 | `oidc-sp/.env` | Client ID/Secret/Issuer config (not committed) | Done (gitignored) |
 | `docs/day10-notes.md` | Bulk SCIM provisioning across 5 groups, 7 new users | Done |
 | `docs/day11-notes.md` | SCIM deprovisioning confirmation and the in-memory storage finding | Done |
-| `docs/scim-flow.md` | SCIM provisioning and deprovisioning write-up | Planned |
-| `docs/metrics.md` | Baseline vs. measured results | Planned |
+| `docs/scim-flow.md` | SCIM provisioning and deprovisioning write-up | Done |
+| `docs/metrics.md` | Baseline vs. measured results | Done |
 | `docs/metrics.md` | Final baseline-vs-measured results and honest limitations | Done |
 | `screenshots/` | Evidence for each flow, named by day | Done|
 | `scim-server/server.py` | The SCIM 2.0 test server (Flask) | Done |
 | `scim-server/scim-requests.log` | Request log from the server | Done |
+| `docs/entra-federation.md` | Entra ID ↔ Okta SAML federation setup and 7 resolved issues | Done |
 
 
 ## Running the SCIM server

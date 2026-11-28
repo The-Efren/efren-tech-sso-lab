@@ -24,8 +24,6 @@ sign up.
 
 ### Developer Edition no longer exists
 Okta's old Developer Edition was replaced by the Integrator Free Plan.
-Its limits shaped the lab: [list what you confirmed, such as the 10 active
-user cap and the inactivity expiry shown on the signup form].
 
 ## Baseline (assumptions)
 Eight fictional SaaS apps for a modeled ~50-person company. All figures are

@@ -231,11 +231,10 @@ troubleshooting log in
 
 1. Install Flask: `pip install flask`
 2. Generate a token and keep it in a password manager: `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`
-3. Export it for the session: `export SCIM_TOKEN='<your-token>'`
+3. Export it for the session: `export SCIM_TOKEN='<insert-token>'`
 4. Start the server: `python3 scim-server/server.py`
-5. Make port 8000 public, and use the forwarded address plus `/scim/v2` as the Base URL in Okta. In Okta, set the API Token field to `Bearer <your-token>`.
+5. Make port 8000 public, and use the forwarded address plus `/scim/v2` as the Base URL in Okta. In Okta, set the API Token field to `Bearer <insert-token>`.
 
-**Never commit the token.** The server reads it from an environment variable so it is never in the code. Set the port back to private and stop the codespace when finished.
 
 ## Security notes
 

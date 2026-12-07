@@ -32,7 +32,7 @@ Efren Tech staff juggle separate passwords for each SaaS app. That drives help-d
 
 - **Okta Integrator Free Plan.** It is capped at 10 active users, and it deactivates after 90 consecutive days of inactivity. The admin account counts as one user, so the lab uses a roster of up to 9 test users.
 - **SCIM target:** a small Python/Flask SCIM 2.0 server I wrote (`scim-server/`), run in GitHub Codespaces. It logs every request as evidence.
-- **Tools:** Okta Admin Console, GitHub Codespaces, Python 3, Postman/curl (planned), jwt.io (planned).
+- **Tools:** Okta Admin Console, GitHub Codespaces, Python 3, jwt.io.
 
 ## Progress
 
